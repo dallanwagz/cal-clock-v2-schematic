@@ -127,6 +127,13 @@ def tool(name):
     return TOOLS / name
 
 
+def plot(board):
+    """Run Fabrication Toolkit on a copy of the board. -f refills the pours in memory, so that the order files never
+    get empty or stale pours from the board file. It does not save the board."""
+    os.chdir(tool("Fabrication-Toolkit"))
+    run(KPY, "-c", GERBERS, "-p", board, "-t", "-e", "-f", "-nI", "-nB", check=False)
+
+
 def split(refs):
     return {r.strip() for r in refs.split(",") if r.strip()}
 
@@ -260,8 +267,7 @@ def main():
     FAB.mkdir(parents=True)
     for ext in ("kicad_pcb", "kicad_pro", "kicad_dru"):
         shutil.copy(ROOT / f"calclock.{ext}", FAB)
-    os.chdir(tool("Fabrication-Toolkit"))
-    run(KPY, "-c", GERBERS, "-p", FAB / "calclock.kicad_pcb", "-t", "-e", "-nI", "-nB", check=False)
+    plot(FAB / "calclock.kicad_pcb")
     out = FAB / "production"
     check_front_silk(out / "calclock.zip")
     rows = lambda name: list(csv.DictReader((out / name).open(encoding="utf-8-sig")))

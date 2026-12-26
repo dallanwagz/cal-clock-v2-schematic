@@ -60,6 +60,11 @@ class FabOutputsTests(unittest.TestCase):
             fab_outputs.order_rows({"R1": "C1"}, {})
         self.assertIn("No JLCPCB model and package in cost/parts.yaml for ['C1']", str(caught.exception))
 
+    def test_plot_refills_the_pours(self):
+        with mock.patch.object(fab_outputs, "run") as run, mock.patch.object(fab_outputs, "tool"), mock.patch.object(fab_outputs.os, "chdir"):
+            fab_outputs.plot("calclock.kicad_pcb")
+        self.assertIn("-f", run.call_args.args)
+
     def check_silk(self, files):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "calclock.zip"
