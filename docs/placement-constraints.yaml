@@ -436,7 +436,7 @@ constraints:
       source: docs/design-decisions.md, "Module and pins"; less the pads that the owner removed on Dec 24, 2026; the last four nets
         are from the owner, Dec 25, 2026
       why: Bench power, programming and measuring. One GND pad belongs to +5V, one to the UART pads. EN and BOOT_IO0 let a fixture
-        reset the module and start its loader. PANEL_I is the ADC1 pin GPIO1.
+        reset the module and start its loader. PANEL_I is the ADC1 pin GPIO2.
       check: constraints.py
       changed:
         - date: Dec 25, 2026
@@ -486,6 +486,16 @@ constraints:
       basis: decision
       source: docs/design-decisions.md, "Board, fab, and parts standards"
       why: Power fed in there goes backwards into the regulator.
+      check: by eye
+      changed: []
+
+    - id: label-fuse
+      rule: The silkscreen beside F1 says "NO POWER? CHECK F1" and "F1 4A FUSE", so that a dead board points to its fuse.
+      values: {text: ["NO POWER? CHECK F1", "F1 4A FUSE"], min_height: 1.0, min_thickness: 0.15}
+      level: hard
+      basis: decision
+      source: owner, Dec 27, 2026
+      why: F1 is a one-time fuse and the first part to check on a dead board. "F1" is the reference of the part, "4A FUSE" a text beside it.
       check: by eye
       changed: []
 
@@ -562,7 +572,7 @@ constraints:
       level: wish
       basis: decision
       source: owner, Dec 25, 2026; docs/design-decisions.md, "Circuit" (owner, Dec 22, 2026)
-      why: Not written down. Today's layout breaks it. RESET is left of U3, and BOOT is in the corner right of J2.
+      why: Not written down. Today's layout breaks it. RESET is between them, but BOOT is in the corner right of J2.
       check: by eye
       changed:
         - date: Dec 25, 2026

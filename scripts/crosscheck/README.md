@@ -1,7 +1,7 @@
 # Cross-checks and tool trials
 
-Second opinions on the PI/SI numbers, from issue #12. The three simulations were rerun on Dec 25, 2026 for the
-two-layer board with the vertical J5 and the pin map that goes with it. **None of
+Second opinions on the PI/SI numbers, from issue #12. The three simulations were rerun on Dec 27, 2026 for the
+layout with the one-time fuse F1 and the pin map that goes with it. **None of
 these is a pass/fail gate**, and none runs in CI. Prototype measurements decide.
 
 ```sh
@@ -20,7 +20,7 @@ copper change.
 
 | Trial | Answer | Keep? |
 |---|---|---|
-| FYPA, DC drop | 19.1 mV against 20.1 mV from `pi_report.py` (-5%) | Keep |
+| FYPA, DC drop | 19.3 mV against 20.2 mV from `pi_report.py` (-5%) | Keep |
 | atlc, USB pair | 116.6 ohm against 112.6 (limit 5 apart) | Keep |
 | ngspice, HUB75 | Rev A needs no series resistors; R17 stays 0 ohm | Keep |
 | kicad-happy | No blocker; three points ERC and DRC do not cover | Keep. Installed locally, not in CI; run it again before the fab order |
@@ -30,8 +30,8 @@ copper change.
 
 ## DC drop: FYPA
 
-At 2.5 A from J1 to J2, copper only, without F1 and R18, FYPA gives 16.2 mV on the 5 V side and
-2.9 mV on ground; `pi_report.py` gives 17.0 and 3.1. FYPA's copper is scaled to
+At 2.5 A from J1 to J2, copper only, without F1 and R18, FYPA gives 16.4 mV on the 5 V side and
+3.0 mV on ground; `pi_report.py` gives 17.1 and 3.1. FYPA's copper is scaled to
 the same 45 C resistivity.
 
 The one larger gap has a known cause. FYPA by default lets ground current return
@@ -43,18 +43,18 @@ With F1 included, at 5.000 V on J1:
 | | Panel 2.1 A (cap) | Panel 2.5 A |
 |---|---|---|
 | Current in F1 | 2.49 A | 2.89 A |
-| Drop in F1 | 150 mV | 174 mV |
+| Drop in F1 | 125 mV | 145 mV |
 | Drop in R18 (10 mohm, panel only) | 21 mV | 25 mV |
-| J2 | 4.813 V | 4.783 V |
-| U2 input | 4.823 V | 4.797 V |
-| U3 | 3.294 V | 3.294 V |
+| J2 | 4.838 V | 4.811 V |
+| U2 input | 4.849 V | 4.827 V |
+| U3 | 3.297 V | 3.297 V |
 
 - **F1 causes about 80% of the drop to J2**, so copper changes would gain nothing.
-  It is modelled at 0.060 ohm: the datasheet's 0.040 maximum (one hour after
-  reflow, 25 C) plus 50% for heat, which is an assumption. The minimum is 0.010.
+  It is modelled at 0.050 ohm (one-time fuse, Dec 27, 2026). The datasheet gives only typical values: 0.035 cold, and
+  a drop of 173 mV, which is 0.043 if it is at the rated 4 A. The other 15% is for spread, an assumption.
 - The buffers, D2 and U2 are before the shunt. Their voltage is the same as without it.
 - C2 sits on the +5V pour between F1 and J2 and draws no DC, so it has no row.
-- +3V3 reaches U3 on F.Cu, without vias. The busiest VBUS or +5V via carries 0.35 A: it is one of the two on the way to U2.
+- +3V3 reaches U3 on F.Cu, without vias. The busiest VBUS or +5V via carries 0.19 A: it is one of the two on the way to U2.
 - Peak current density is 165 A/mm2, on VBUS. Corner values
   depend on the mesh; use them only to find the spot.
 - FYPA's AC impedance and capacitor checks need its window, and were not tried.
@@ -96,10 +96,10 @@ same pads, so both are run.
 
 | At the panel, no resistor | Buffer | Below ground | Margin left to 1.5 V | to 3.5 V |
 |---|---|---|---|---|
-| HUB_CLK, 9.5 mm, typical | 74HCT245 | 0.02 V | 1.49 V | 1.43 V |
-| | 74AHCT245 | 0.53 V | 1.23 V | 1.50 V |
-| HUB_CLK, 9.5 mm, strongest driver | 74HCT245 | 0.24 V | 1.38 V | 1.76 V |
-| | 74AHCT245 | 1.34 V | 0.93 V | 1.80 V |
+| HUB_CLK, 11.6 mm, typical | 74HCT245 | 0.05 V | 1.49 V | 1.45 V |
+| | 74AHCT245 | 0.57 V | 1.19 V | 1.49 V |
+| HUB_CLK, 11.6 mm, strongest driver | 74HCT245 | 0.31 V | 1.35 V | 1.71 V |
+| | 74AHCT245 | 1.41 V | 0.93 V | 1.72 V |
 | 87 mm, strongest driver | 74HCT245 | 1.11 V | 0.97 V | 1.50 V |
 | | 74AHCT245 | 1.83 V | 0.86 V | 1.60 V |
 
@@ -112,8 +112,8 @@ same pads, so both are run.
   and 30% stronger still left 0.73 V in every case and 0.92 V on HUB_CLK. That check was not repeated for two layers.
 - **This does not answer 10 or 20 MHz.** That depends on delay differences between the chips, which these
   models do not give. See the prototype test in `hub75-timing.md`.
-- **What R17 does**, HUB_CLK with the strongest driver, volts below ground at 0, 10, 22, 33 and 47 ohm: 74HCT245 0.24, 0.10, 0,
-  0 and 0; 74AHCT245 1.34, 1.12, 0.87, 0.62 and 0.24. That is tidier, not needed. All five values pass at 20 MHz.
+- **What R17 does**, HUB_CLK with the strongest driver, volts below ground at 0, 10, 22, 33 and 47 ohm: 74HCT245 0.31, 0.17, 0.04,
+  0 and 0; 74AHCT245 1.41, 1.18, 0.93, 0.72 and 0.33. That is tidier, not needed. All five values pass at 20 MHz.
 - Only the buffer-to-J4 part (4 to 14 mm) is a trace on this board that the
   buffer drives. The trace is about 130 ohm, because the ground is 1.51 mm away and the pour beside it is not counted.
   The 38 to 87 mm rows stand for more trace inside the panel.
@@ -132,13 +132,13 @@ Everything above "info" is in `results/kicad-happy.txt`.
 | Finding | Verdict |
 |---|---|
 | No fiducials on the board | **True, new.** Ask JLCPCB at the quote whether it needs them |
-| D1 (TVS) 18 mm from J1 | **True, new.** D1 is behind the PTC on purpose, and U1 also clamps VBUS at the connector. No change |
+| D1 (TVS) 18 mm from J1 | **True, new.** D1 is behind F1 on purpose, and U1 also clamps VBUS at the connector. No change |
 | Signal vias with no GND via within 1 mm | **True, new, low risk.** Median 1.3 mm, worst 5.0 mm (HUB_B_MCU). HUB_CLK and USB have no vias |
 | U4 to C9 far apart | True, known: see `layout-notes.md` |
 | U6 to C11, U1 to C1 far apart | True, harmless: C11 now filters the light sensor voltage, and U1 is a clamp rather than a load |
 | C4, D2, SW2, SW3, U6 near the board edge | True, harmless: `panel_check.py` already holds these gaps |
 | SW1 over the board edge | Intended: side-push switch |
-| VBUS capacitance only 0.1 uF | False: C2 and C3 are behind the PTC |
+| VBUS capacitance only 0.1 uF | False: C2 and C3 are behind F1 |
 | 38% ground fill on the top layer | False: L2 and L3 are the ground planes |
 | HUB_CLK 8.5 mm from J2 | False: J2 carries only power, over solid ground |
 | 9% test-point coverage | Not useful: the test points were chosen by hand |
@@ -171,9 +171,9 @@ the one difference, and it is hand-soldered.
 | Check | Confirms |
 |---|---|
 | 5 V at J1, after F1 and at J2, at 2.1 A | FYPA, `pi_report.py`, F1 resistance |
-| F1 temperature and drop after 30 minutes, thermal image of the board | The 0.060 ohm assumption |
+| F1 temperature and drop after 30 minutes, thermal image of the board | The 0.050 ohm assumption |
 | CLK at J4 pin 13, with the panel fitted, for the fitted R17 | `hub75_ringing.py` and its panel assumptions |
-| GPIO1 against a meter in the panel lead, at 0.5, 1 and 2.1 A | The scale and error of the current sensor |
+| GPIO2 against a meter in the panel lead, at 0.5, 1 and 2.1 A | The scale and error of the current sensor |
 | 3.3 V at C7, beside U3, during Wi-Fi bursts | LDO, and the distance of C8: `panel-verification.md` |
 | USB connects reliably on a long cable | USB pair |
 | Wi-Fi signal with the panel on and off | Via and clock noise |

@@ -56,10 +56,10 @@ the order): ____________
 | [ ] | Antenna tip above the panel edge and behind the panel PCB | 3.5 above, 13 behind (estimate) | Espressif asks for 15 clear all round, so record the distance; the RSSI test below decides | Raise the antenna, or use the WROOM-1U |
 | [ ] | Antenna to the case top wall | 1.5 (assumed case) | No metal nearby; the RSSI test below decides | Raise the case top |
 | [ ] | Light sensor window, centred on U6 | (4.5, 4.9) (layout), beside the USER button | Clear view through the case back, not shaded by a cable or by a hand on the button | Move or widen the window |
-| [ ] | Paperclip hole for BOOT, centred on SW2 | (67.9, 57.85) (layout); hole 2.0, with a guide tube behind it | A 0.8 to 1.0 wire, pushed in straight, meets the button. It clicks after 0.25. The panel's 5 V pigtail does not cross the hole | Move the hole, lengthen the tube, or tie the pigtail back |
-| [ ] | Paperclip hole for RESET, centred on SW3 | (35.4, 6.85) (layout); as for BOOT | As for BOOT | As for BOOT |
+| [ ] | Paperclip hole for BOOT, centred on SW2 | (67.8, 57.9) (layout); hole 2.0, with a guide tube behind it | A 0.8 to 1.0 wire, pushed in straight, meets the button. It clicks after 0.25. The panel's 5 V pigtail does not cross the hole | Move the hole, lengthen the tube, or tie the pigtail back |
+| [ ] | Paperclip hole for RESET, centred on SW3 | (24.12, 13.7) (layout); as for BOOT | As for BOOT | As for BOOT |
 | [ ] | Wall to button top, for both holes | 10.9 from the inner face of the case back, 13.9 from the outer face (assumed case) | Tube ends about 1.5 above the button and touches no part | Change the tube length |
-| [ ] | STEMMA QT cable at J5 (prototypes) | J5 at (47.4, 36.0), vertical; mated plug 6.3 above the board (datasheet), so about 5 is left for the bend (assumed case) | Wires bend left without strain and run over J4 and the logo to the left wall. They stay away from the antenna (top right), the light sensor window and both paperclip holes | Tape the cable down |
+| [ ] | STEMMA QT cable at J5 (prototypes) | J5 at (47.3, 35.85), vertical; mated plug 6.3 above the board (datasheet), so about 5 is left for the bend (assumed case) | Wires bend left without strain and run over J4 and the logo to the left wall. They stay away from the antenna (top right), the light sensor window and both paperclip holes | Tape the cable down |
 | [ ] | J2 plug end to the case bottom wall | 4.4 (assumed case; 8.8 on the four-layer board). The plug ends 2.6 past the board edge. **Decided Dec 25, 2026 (owner): J2 stays, and the case gets about 5 more at the bottom**, so about 9.4 | Cable bends without straining the crimps | Add more depth at the bottom of the case |
 | [ ] | USB-C face to the case outside | 4 (assumed case) | The bundled cable's plug seats fully | Recess the wall further |
 | [ ] | USER button tip to the inner wall | 1.0; tip 1.7 above the board, travel 0.2 (datasheet, assumed case) | Plunger has free play at rest and a hard stop | Adjust the plunger |
@@ -96,14 +96,14 @@ Pads are written part.pin. Take the STEMMA QT cable off before you probe J4: it 
 
 | Done | Net | Probe | Ground | Expect | If it is wrong |
 |---|---|---|---|---|---|
-| [ ] | VBUS_RAW | C1.1 | C1.2 | About 5 V; 4.7 V or more with the panel at 2.1 A | Other cable or supply |
+| [ ] | VBUS_RAW | C1.1 | C1.2 | About 5 V; 4.7 V or more with the panel at 2.1 A | Other cable or supply. Near 0 V, or the supply restarts: also a short behind F1, which F1 does not clear on a 3 A supply, or a short before F1 (C1, U1, J1). Switch off and measure +5V and VBUS_RAW to ground |
 | [ ] | CC1, CC2 | R1.1, R2.1 | R1.2, R2.2 | One of them 1.5 to 1.85 V with the bundled 3 A supply, the other near 0 V. 0.8 to 1.0 V means 1.5 A, 0.3 to 0.5 V less | Both near 0 V: J1 solder. Too low: the supply is too weak for the panel |
-| [ ] | +5V | TP1 | TP3 | D3 lit. As VBUS_RAW without the panel, about 0.17 V lower at 2.1 A. Never below 4.5 V, the minimum of U4 and U5 | F1 tripped or its solder; D1 or C2 turned |
+| [ ] | +5V | TP1 | TP3 | D3 lit. As VBUS_RAW without the panel, about 0.1 V lower at 2.1 A, up to 0.14 V at a Wi-Fi peak. Never below 4.5 V, the minimum of U4 and U5 | VBUS_RAW is there but +5V is not: F1 is open, or its solder. Power off, C1.1 to TP1 must read under 1 ohm. It is a one-time fuse: **find the short before you replace it**. Otherwise D1 or C2 turned |
 | [ ] | +5V_PANEL | J2.2 | J2.3 | As +5V; from R18.1 to R18.2, 21 mV at 2.1 A | R18 solder |
 | [ ] | +3V3 | TP2 | D4.1 | D4 lit. 3.25 to 3.35 V with RESET held | U2, or a short on +3V3: U2 then gives only about 50 mA |
 | [ ] | EN | TP12 | SW3.3 | 3.3 V; 0 V with RESET pressed; 2.5 V about 14 ms after release | R3, C6, SW3 |
 | [ ] | BOOT_IO0 | TP13 | J2.4 | 3.3 V; 0 V with BOOT pressed | R4, SW2 |
-| [ ] | HUB_OE_MCU | TP4 | U5.10 | 3.3 V from power-up until the firmware starts, also in download mode | R5; a short beside U5.3 |
+| [ ] | HUB_OE_MCU | TP4 | U5.10 | 3.3 V from power-up until the firmware starts, also in download mode | R5; a short beside U5.2 |
 | [ ] | HUB_OE | J4.15 | J4.16 | About 5 V while TP4 is high | U5 solder and supply |
 | [ ] | UART_TX | TP8 | TP10 | 3.3 V idle; boot text after RESET, at 115200 baud | U3 solder |
 | [ ] | UART_RX | TP9 | TP10 | 3.3 V, from the chip's own pull-up | U3 solder |
@@ -116,15 +116,29 @@ Pads are written part.pin. Take the STEMMA QT cable off before you probe J4: it 
 
 The probe pads and grounds are compared with `netlist-check.txt` by `scripts/tests/test_bringup.py`. The expected values are not: recalculate them when a part value changes.
 
+### The board is dead
+
+The silkscreen says where to start: "NO POWER? CHECK F1", with "F1 4A FUSE" below it. Use USB only, with the bench supply off and disconnected.
+**Do not feed TP1 to get around F1**: that lights D3 even with F1 open, and feeds a short without a fuse.
+
+1. Look at D3 (+5V). Lit: F1 is good, go on with the +3V3 row. Dark: check the supply and the cable (VBUS_RAW row).
+2. Unplug USB. Measure from C1.1 to TP1. Under 1 ohm: F1 is good, so look for a short on +5V, or on VBUS_RAW before F1 (C1.1 to C1.2: C1, U1, J1), or
+   for D3 or R14.
+3. Open: F1 has blown, or its solder is bad. **Find the short first**: measure from TP1 to TP3. A good board starts near 0 ohm and climbs while C2
+   charges; a short stays at a few ohm or less. If it goes away with J2 unplugged, it is in the panel or its cable. Plug J2 in again before you power the board.
+   Only then fit a new F1, the part in `BOM.md`. A new fuse on the same short blows too.
+
 ### Supply tests
 
 From the validation gates in `docs/design-decisions.md`. One board is enough.
 
-- [ ] Attach: scope on C1.1 and TP1, with the bundled supply and with a laptop. Each rises once, and the supply or port does not restart. If it does: eFuse with soft-start in rev B.
+- [ ] Attach, with the panel fitted: scope on C1.1 and TP1, with the bundled supply and with a laptop. Write down the values of the panel's capacitors: they charge through F1. Each rises once, and the supply or port does not restart. If it does: eFuse with soft-start in rev B.
 - [ ] 5 V droop: scope on TP1 while the panel switches from black to white at the 2.1 A cap. Never below 4.5 V. If it is lower: larger C2, up to 1000 uF.
-- [ ] Fuse F1 in the closed case: 30 minutes at the 2.1 A cap, with a thermocouple in the air beside F1. It does not trip. Then compare the air temperature with F1's hold
-      current: 2.55 A at 40 C, 2.28 A at 50 C, 2.01 A at 60 C (JDT datasheet). The board plans for 2.49 A at a Wi-Fi peak, 0.39 A of it beside the panel, so **above about 42 C ask the
-      owner for a lower cap**: hold current minus 0.39 A, for example 1.9 A at 50 C.
+- [ ] Fuse F1 in the closed case: 30 minutes at the 2.1 A cap, with a thermocouple in the air beside F1. Measure the air temperature, and the drop
+      from C1.1 to TP1: about 0.1 V, up to about 0.14 V at a Wi-Fi peak (calculated from typical values), and steady at the end. The board plans for
+      2.49 A at a Wi-Fi peak, 0.39 A of it beside the panel. **Above 64 C in that air, or if the drop keeps rising, ask the owner for a lower cap**: what F1
+      may carry minus 0.39 A. It may carry 2.69 A with air at 40 C, 2.56 A at 55 C, 2.45 A at 70 C and 2.35 A at 85 C: JDT derating curve x 0.70 for
+      continuous use, the stricter of the two usual factors (JDT gives none). With 0.75 the limit is 88 C.
 - [ ] Dark start: with the panel fitted, 20 power-ups and 20 resets. The panel stays dark until the firmware starts. If it flashes: check R5 and TP4 with a scope.
 
 ## Programming
@@ -157,11 +171,11 @@ These need a built board, so they gate the production run, not the first order.
       module in the same place.
 - [ ] Light sensor against a reference at the front of the clock: at several
       wall distances, after warm-up, and with D2 on and off (65 mm apart).
-- [ ] Panel current: GPIO1 (TP15) against a meter in the panel lead at 0.5, 1 and 2.1 A. Expect 0.5 V per A.
+- [ ] Panel current: GPIO2 (TP15) against a meter in the panel lead at 0.5, 1 and 2.1 A. Expect 0.5 V per A.
 - [ ] Clock at J4 pin 13 with R17 = 0 ohm: `hub75-timing.md`.
 - [ ] +3V3 at the radio module during a Wi-Fi burst. Scope across C7, beside U3's supply pin, with a short ground spring, DC coupled, triggered on
       the falling edge, while the firmware sends at full power. Pass: it never goes below 3.0 V, the module's minimum; the dip should stay below about 0.15 V. The 10 uF capacitor C8 is
-      25 mm from the module, so if the dip is larger, solder 10 uF across C7 and measure again.
+      12 mm from the module, so if the dip is larger, solder 10 uF across C7 and measure again.
 - [ ] +5V ripple at the buffers while the panel shows a changing picture. Scope at pin 20 of U4 and of U5, ground spring on pin 19 beside it. Write down
       the ripple; never below 4.5 V, and no extra clock edges at J4 pin 13. If it is worse: solder 100 nF across pins 19 and 20.
 - [ ] Radio noise on the cables, before a production order. Wind 5 turns of thin wire on a clip-on ferrite core, close it around the USB cable 10 cm from J1, and connect the wire to a
