@@ -66,28 +66,28 @@ To release:
 ## Sheets
 
 1. **Power** (`power.kicad_sch`) — USB-C TYPE-C-31-M-12, CC 5.1k Rd
-   (5 V sink only), USBLC6-2SC6 ESD flow-through on D+/D−, PTC F1
+   (5 V sink only), USBLC6-2SC6 ESD flow-through on D+/D−, one-time 4 A fuse F1
    (VBUS_RAW → +5V), TVS D1 + 680 µF polymer bulk C2 across +5V,
    AP2114HA-3.3 LDO → +3V3, VH-4P panel power out (always-on) through the
    current shunt R18 with amplifier U7 (prototypes only),
    red diagnostic LEDs D3 (+5V) and D4 (+3V3), about 2 and 1 mA.
 2. **MCU** (`mcu.kicad_sch`) — ESP32-S3-WROOM-1-N8R2, EN RC +
    RESET/BOOT populated switches, decoupling, UART pogo TP8–TP10,
-   test points TP1–TP4 (+5V/+3V3/GND/OE) and TP12–TP15 (EN/IO0/ALS/IO1).
+   test points TP1–TP4 (+5V/+3V3/GND/OE) and TP12–TP15 (EN/IO0/ALS/IO9).
 3. **HUB75** (`hub75.kicad_sch`) — 2× 74HCT245D (wide SOIC-20),
    DIR=+5V (A→B), /OE=GND, 10k pull-up R5 on OE_MCU holds panel
    blanked at boot, 0 Ω R17 in the clock, 2×8 IDC J4.
 4. **Peripherals** (`peripherals.kicad_sch`) — ALS-PT19 light sensor
-   (analog, ALS_OUT), user button SW1 (GPIO6), vertical STEMMA QT connector J5 (I2C), addressable RGB LED D2 (XL-5050RGBC-2812B-S, +5V) fed from
+   (analog, ALS_OUT), user button SW1 (GPIO5), vertical STEMMA QT connector J5 (I2C), addressable RGB LED D2 (XL-5050RGBC-2812B-S, +5V) fed from
    GPIO39 through U5.
 
 ## Locked decisions embodied
 
-- Pins: R1=GPIO16 G1=18 B1=17 R2=15 G2=8 B2=7 A=21 B=38 C=14 D=13
-  LAT=11 OE=40 CLK=12; button=6; RGB LED data=39; SDA=9 SCL=10;
-  light sensor ALS_OUT=4 (ADC1) and ALS_RANGE=5; panel current PANEL_I=1 (ADC1).
+- Pins: R1=GPIO16 G1=18 B1=17 R2=15 G2=8 B2=7 A=14 B=21 C=13 D=12
+  LAT=11 OE=40 CLK=10; button=5; RGB LED data=39; SDA=1 SCL=2;
+  light sensor ALS_OUT=4 (ADC1) and ALS_RANGE=6; panel current PANEL_I=9 (ADC1).
 - GPIO35–37 NC (octal PSRAM), GPIO47/48 NC, strapping IO3/45/46 NC,
-  BOOT on IO0 with pull-up; free IO2/41/42, each
+  BOOT on IO0 with pull-up; free IO38/41/42, each
   with a no-connect flag. Remove the flag when you use the pin.
 - Dual-antenna intent: lay out WROOM-1 edge/keepout so WROOM-1U
   drops in (layout task, noted on MCU sheet).
@@ -113,15 +113,15 @@ To release:
    DIR tied to +5V.
 5. **AP2114HA** SOT-223 pinout 1=IN 2=GND(tab) 3=OUT — not the
    plain AP2114H or an AMS1117. LDO caps 10 µF in / 22 µF out (1206 Basic).
-6. **PTC** 3 A hold derates to ~2.55 A at 40 °C vs ~2.5 A panel
-   draw, so firmware caps the panel at 2.1 A. Nuisance-trip check on
-   prototype.
+6. **Fuse F1** is a one-time 4 A part: 2.74 A continuous at 55 °C
+   against 2.49 A at a Wi-Fi peak, with the panel capped at 2.1 A in
+   firmware. Check it in the closed case on the prototype.
 7. No `_PLACEHOLDER` footprints remain. J4 is still provisional until
    checked against the actual panel.
 8. USB series 22 Ω resistors omitted (native USB, ESD inline);
    SBU pins NC; shield tied to GND.
 
-The board is placed and provisionally routed, pending measurement of a real
+The board is 100 x 75.5 mm with a window for the panel's 5 V connector. It is placed and provisionally routed, pending measurement of a real
 panel: see `layout-notes.md` and `calclock-placement.pdf`. To re-route it or
 re-measure power and signal integrity, see `scripts/routing/README.md`.
 

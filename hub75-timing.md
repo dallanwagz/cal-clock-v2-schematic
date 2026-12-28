@@ -11,7 +11,7 @@ clock period has to cover every timing error.
 
 | Error source | Worst case | Likely |
 |---|---|---|
-| Traces: R/G/B are 6 to 27 mm shorter than CLK | 0.2 ns | 0.2 ns |
+| Traces: R/G/B are 14 to 32 mm shorter than CLK | 0.2 ns | 0.2 ns |
 | U4 to U5 delay difference (R/G/B use U4, CLK uses U5) | 28 ns | 9 ns |
 | ESP32-S3 output skew (assumed) | 2 ns | 2 ns |
 | Panel chip setup or hold time (assumed) | 5 ns | 5 ns |
@@ -77,10 +77,10 @@ the values apply to any driver.
 
 ### Current cap: 2.1 A
 
-Production boards cannot measure panel current, so firmware estimates it. The prototype can: GPIO1 reads 0.5 V per A
+Production boards cannot measure panel current, so firmware estimates it. The prototype can: GPIO9 reads 0.5 V per A
 ([`docs/design-decisions.md`](docs/design-decisions.md#circuit)). On the prototype:
 
-1. Compare GPIO1 with a meter in the panel lead at about 0.5 and 2.1 A, and correct offset and scale. Then measure with the
+1. Compare GPIO9 with a meter in the panel lead at about 0.5 and 2.1 A, and correct offset and scale. Then measure with the
    panel black (below about 60 mA, trust only the meter), and with full white at a few low brightness steps. Stay below 2.1 A.
 2. Fit a line: current = idle + k x brightness x average pixel level.
 3. In firmware, compute the estimate for each frame and lower brightness when
@@ -115,7 +115,7 @@ Two more jobs for the firmware:
 | Green and blue swapped | Panel colour order | Swap in firmware |
 | Flicker | Refresh too low | Lower colour depth or raise the speed |
 | Dimming, colour shift or resets on white | 5 V droop | Scope 5 V at TP1 and at the panel |
-| Panel cuts out after minutes, returns after cooling | PTC F1 tripping | Measure total current; lower the cap |
+| Panel cuts out after minutes, returns after cooling | The supply's own current or heat limit. Not F1: a one-time fuse stays open | Measure total current; try another supply; lower the cap |
 | Wi-Fi drops when the panel runs | Clock noise at the antenna | Compare RSSI at 8, 10, 16 and 20 MHz and with the panel off |
 
 Useful test images: solid red, green, blue and white; one lit row stepping down;
@@ -130,7 +130,7 @@ G2** (2.5 to 3.6 mm; pin 16 is 13 to 18 mm from R1, B1 and G2), and at pin 16 fo
 
 | Signal | Before the buffer (3.3 V) | At the panel connector (5 V) |
 |---|---|---|
-| CLK | U5 pin 5, marked CLK beside U5; ground at R13 pin 2, or at pin 10, at the end of the same row | J4 pin 13 |
+| CLK | U5 pin 4, marked CLK beside U5; ground at R13 pin 2, or at pin 10, at the end of the same row | J4 pin 13 |
 | OE | TP4 | J4 pin 15 |
 | R1, for data timing | - | J4 pin 1 |
 | LAT | - | J4 pin 14 |
@@ -141,7 +141,7 @@ G2** (2.5 to 3.6 mm; pin 16 is 13 to 18 mm from R1, B1 and G2), and at pin 16 fo
 2. **Data against clock:** trigger on CLK (pin 13) and view R1 (pin 1). Data
    should be steady for at least 5 ns on both sides of the edge the panel uses.
    Repeat with G2 (pin 6) and B1 (pin 3).
-3. **Buffer or ESP32?** Compare U5 pin 5 with J4 pin 13 (or the U5 side of R17). The delay should be about 12
+3. **Buffer or ESP32?** Compare U5 pin 4 with J4 pin 13 (or the U5 side of R17). The delay should be about 12
    ns, 28 ns at most.
 4. **5 V rail:** watch TP1 while switching between black and white. Compare with
    the voltage at the panel end of the pigtail.
@@ -149,7 +149,7 @@ G2** (2.5 to 3.6 mm; pin 16 is 13 to 18 mm from R1, B1 and G2), and at pin 16 fo
 ### If it is the hardware
 
 - **Ringing clock:** not expected; a simulation shows clean edges without a
-  resistor (`scripts/crosscheck/README.md`). If it does ring, change R17, the 0 ohm 0805 resistor beside U5 pin 15, to
+  resistor (`scripts/crosscheck/README.md`). If it does ring, change R17, the 0 ohm 0805 resistor beside U5 pin 16, to
   10, 22, 33 or 47 ohm. Take the smallest value that gives a clean edge: a resistor also makes the edge slower.
 - **Buffer skew:** lower the clock. Then fit SN74AHCT245DWR on the same
   pads. For rev B, consider a part with all R/G/B and CLK lines in one package.
