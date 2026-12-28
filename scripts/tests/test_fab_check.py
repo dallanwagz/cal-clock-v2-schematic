@@ -97,7 +97,7 @@ LIMITS = [
     ("F_Cu.gtl B_Cu.gbl", "Cu copper bridge or speck", bridge(0.095), bridge(0.105)),
     ("F_Cu.gtl B_Cu.gbl", "Cu copper bridge or speck", speck(0.095), speck(0.105)),
     ("F_Cu.gtl B_Cu.gbl", "Cu copper bridge or speck", speck(0.024), speck(0.016)),
-    ("F_Cu.gtl", "Cu copper, % of the board", box(0, 0, 2, 1.25), box(0, 0, 2, 1.27)),  # 62.5 and 63.5 %
+    ("F_Cu.gtl", "Cu copper, % of the board", box(0, 0, 2, 1.39), box(0, 0, 2, 1.41)),  # 69.5 and 70.5 %
     ("B_Cu.gbl", "Cu copper, % of the board", box(0, 0, 2, 1.79), box(0, 0, 2, 1.81)),  # 89.5 and 90.5 %
     ("F_Mask.gts B_Mask.gbs", "Mask web between openings", apart(0.125), apart(0.135)),
     ("F_Mask.gts B_Mask.gbs", "Mask web between openings", apart(0.125), pinhole(0.05, 0.5)),
@@ -127,6 +127,18 @@ class CheckTests(unittest.TestCase):
         for edge in (Polygon(), OUTLINE.difference(box(-1, 1, 1, 1.1))):
             with self.assertRaises(SystemExit):
                 fab_check.share(PLATE, edge)
+
+    def test_a_window_is_not_board(self):
+        window = box(0.5, 0.5, 1, 1)
+        edge = OUTLINE.union(window.buffer(0.02).difference(window))
+        self.assertAlmostEqual(fab_check.share(PLATE.difference(window), edge), 100)
+        self.assertAlmostEqual(fab_check.share(box(0, 0, 2, 0.5), edge), 100 / 3.75)
+
+    def test_the_measured_share_is_shown_when_it_passes_too(self):
+        for copper, percent in ((PLATE, "100.0"), (box(0, 0, 2, 1), "50.0")):
+            files = dict.fromkeys(("F_Cu.gtl", "B_Cu.gbl", "F_Mask.gts", "B_Mask.gbs"), copper) | {"PTH.drl": [], "NPTH.drl": [], "Edge_Cuts.gm1": OUTLINE}
+            shown = [source for rule, _, source, _ in fab_check.check(files) if "% of the board" in rule]
+            self.assertEqual(shown, [f"measured {percent}, see COPPER_SHARE"] * 2)
 
 
 def drawn(text, side):

@@ -32,11 +32,12 @@ SLOT_WIDTH = 0.50  # JLC "Min. Plated Slots Width", 2-layer; WAY "Plated slot"
 SLOT_RATIO = 2.0  # JLC "The length of the slot should be at least 2 times of the width"; WAY "Length to width"
 CUT_WIDTH = 1.0  # JLC "Min. Non-Plated Slots"; WAY 0.8
 MASK_WEB = 0.13  # JLC "Soldermask bridge", 1 oz, black; WAY 4.5 mil = 0.114
-# Copper on each layer, in % of the board area, to find a pour that was not plotted. Ours, not a fab's: from the order files
-# of Dec 26, 2026. F.Cu has 67.2, or 60.6 without its largest 5 V pour, 32.6 without its ground pour and 22.6 without
-# any pour. B.Cu has 95.6, or 3.0 without its ground pour. F.Cu's three small pours (0.5 to 2.0) are too small to see
-# here: SAVED in check.py finds those. After a deliberate change of the pours, measure again and update this.
-COPPER_SHARE = {"F": 63, "B": 90}
+# Copper on each layer, in % of the board area without its cut-outs, to find a pour that was not plotted. Ours, not a
+# fab's: from the order files of v0.1.0-alpha.10. F.Cu has 72.6, or 68.8 without its largest 5 V pour, 25.1 without its
+# ground pour and 18.5 without any pour. B.Cu has 95.0, or 2.6 without its ground pour. F.Cu's three small pours (0.2 to
+# 2.1) are too small to see here: SAVED in check.py finds those. After a deliberate change of the pours, measure again
+# and update this.
+COPPER_SHARE = {"F": 70, "B": 90}
 # No fab publishes these two. A shorter pinhole or slit changes nothing, etched or filled.
 DEEP = 0.3  # length from which a blind slit or a pinhole fails
 SMALL = 0.02  # width below which a pinhole never reaches the board
@@ -134,11 +135,11 @@ def around(solid):
 
 
 def share(copper, edge):
-    """Copper in % of the board area. edge: the drawn outline; the board is the largest hole in it."""
-    holes = [Polygon(h).area for p in polygons(edge) for h in p.interiors]
+    """Copper in % of the board area. edge: the drawn outline. The board is the largest hole in it, less the closed cut-outs in that."""
+    holes = sorted((Polygon(h) for p in polygons(edge) for h in p.interiors), key=lambda h: h.area)
     if not holes:
         raise SystemExit("fab_check.py: the outline in Edge_Cuts.gm1 is missing or not closed")
-    return 100 * copper.area / max(holes)
+    return 100 * copper.area / holes[-1].difference(unary_union(holes[:-1])).area
 
 
 def read(files):
@@ -154,7 +155,7 @@ def check(files):
     for name, copper, mask in (("F", "F_Cu.gtl", "F_Mask.gts"), ("B", "B_Cu.gbl", "B_Mask.gbs")):
         cu = files[copper]
         percent, least = share(cu, files["Edge_Cuts.gm1"]), COPPER_SHARE[name]
-        out.append((f"{name}.Cu copper, % of the board", least, "this board, see COPPER_SHARE", [f"{percent:.1f} %: a pour is missing"] if percent < least else []))
+        out.append((f"{name}.Cu copper, % of the board", least, f"measured {percent:.1f}, see COPPER_SHARE", [f"{percent:.1f} %: less copper than expected, a pour may be missing"] if percent < least else []))
         out.append((f"{name}.Cu space inside one net", COPPER, JLC, place(bad(narrow(cu, COPPER)))))
         out.append((f"{name}.Cu copper bridge or speck", COPPER, JLC, place(bad(narrow(around(cu), COPPER), True))))
         webs = [h for h in narrow(files[mask], MASK_WEB) if h[0] == "gap"]
