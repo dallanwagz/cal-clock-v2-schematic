@@ -62,6 +62,8 @@ class SlotTests(unittest.TestCase):
 
 PLATE = box(0, 0, 2, 2)
 OUTLINE = PLATE.buffer(0.05).difference(PLATE)
+WINDOW = box(0.5, 0.5, 1, 1)
+WINDOW_EDGE = WINDOW.buffer(0.02).difference(WINDOW)
 
 
 def apart(gap):
@@ -128,9 +130,14 @@ class CheckTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 fab_check.share(PLATE, edge)
 
+    def test_an_open_outline_stops_beside_a_closed_window_too(self):
+        gap = box(-1, 1, 0.1, 1.1)
+        for edge in (OUTLINE.difference(gap).union(WINDOW_EDGE), OUTLINE.union(WINDOW_EDGE.difference(box(0, 0.7, 0.6, 0.8)))):
+            with self.assertRaises(SystemExit):
+                fab_check.share(PLATE, edge)
+
     def test_a_window_is_not_board(self):
-        window = box(0.5, 0.5, 1, 1)
-        edge = OUTLINE.union(window.buffer(0.02).difference(window))
+        window, edge = WINDOW, OUTLINE.union(WINDOW_EDGE)
         self.assertAlmostEqual(fab_check.share(PLATE.difference(window), edge), 100)
         self.assertAlmostEqual(fab_check.share(box(0, 0, 2, 0.5), edge), 100 / 3.75)
 

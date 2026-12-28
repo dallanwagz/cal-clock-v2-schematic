@@ -82,7 +82,7 @@ Paths and commands are from the repo root.
     asks for a look at JLCPCB's part page. Only JLCPCB's preview proves a rotation.
   - JLCPCB places a part by the centre of its pads. The script fails if a position is more than 0.2 mm from it. Then set the part's field `FT Origin` to
     `Center`, in the schematic and on the board.
-- `scripts/fab_outputs.py` refills the pours before it plots, in memory only.
+- `scripts/fab_outputs.py` refills the pours before it plots, in memory only. It stops if a pour has no copper after that.
 - `uv run scripts/fab_check.py build/fab/production/calclock.zip` measures the order files. Run it after `fab_outputs.py` in a PR that changes copper, slots or mask.
 - `uv run scripts/release.py` builds the order package in `build/release/`.
 

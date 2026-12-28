@@ -136,8 +136,9 @@ def around(solid):
 
 def share(copper, edge):
     """Copper in % of the board area. edge: the drawn outline. The board is the largest hole in it, less the closed cut-outs in that."""
-    holes = sorted((Polygon(h) for p in polygons(edge) for h in p.interiors), key=lambda h: h.area)
-    if not holes:
+    lines = polygons(edge)
+    holes = sorted((Polygon(h) for p in lines for h in p.interiors), key=lambda h: h.area)
+    if not holes or not all(p.interiors for p in lines):  # an open outline beside a closed cut-out
         raise SystemExit("fab_check.py: the outline in Edge_Cuts.gm1 is missing or not closed")
     return 100 * copper.area / holes[-1].difference(unary_union(holes[:-1])).area
 

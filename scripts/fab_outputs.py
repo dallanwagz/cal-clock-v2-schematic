@@ -92,9 +92,11 @@ runpy.run_path(script, run_name="__main__")
 """
 # Fabrication Toolkit erases silkscreen at mask openings and has no option for it. That removes the white from
 # two swatches of the logo sample, so plot the front silkscreen without it. Other layers stay as the tool makes them.
+# It also ignores a failed refill. So empty the pours first, so that no old copper hides that, and look at each one after.
 GERBERS = """
 import runpy, sys
 import pcbnew
+from plugins.process import ProcessManager
 plot = pcbnew.PLOT_CONTROLLER.PlotLayer
 def plot_layer(self):
     options = self.GetPlotOptions()
@@ -104,6 +106,17 @@ def plot_layer(self):
     options.SetSubtractMaskFromSilk(subtract)
     return done
 pcbnew.PLOT_CONTROLLER.PlotLayer = plot_layer
+fill = ProcessManager.update_zone_fills
+def refill(self):
+    pours = [z for z in self.board.Zones() if not z.GetIsRuleArea()]
+    for z in pours:
+        z.UnFill()
+    fill(self)
+    # Count outlines: HasFilledPolysForLayer() is true for an empty pour too.
+    empty = [z.GetZoneName() or z.GetNetname() for z in pours if not all(z.GetFilledPolysList(n).OutlineCount() for n in z.GetLayerSet().Seq())]
+    if empty or not pours:
+        raise RuntimeError(": the refill left pours without copper: %s" % (empty or "the board has none"))
+ProcessManager.update_zone_fills = refill
 runpy.run_module("plugins.cli", run_name="__main__")
 """
 BY_HAND = {"J4"}  # in BOM.md, but in neither JLCPCB file
@@ -130,9 +143,12 @@ def tool(name):
 
 def plot(board):
     """Run Fabrication Toolkit on a copy of the board. -f refills the pours in memory, so that the order files never
-    get empty or stale pours from the board file. It does not save the board."""
+    get empty or stale pours from the board file. It does not save the board. Stops if the tool fails: it logs an error,
+    makes no files and still exits with 0."""
     os.chdir(tool("Fabrication-Toolkit"))
-    run(KPY, "-c", GERBERS, "-p", board, "-t", "-e", "-f", "-nI", "-nB", check=False)
+    text = run(KPY, "-c", GERBERS, "-p", board, "-t", "-e", "-f", "-nI", "-nB")[1]
+    if not (board.parent / "production" / "calclock.zip").exists():
+        raise SystemExit(f"{text}\nFAILED: Fabrication Toolkit made no order files")
 
 
 def split(refs):
