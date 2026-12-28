@@ -61,14 +61,30 @@ constraints:
       changed: []
 
     - id: screw-holes
-      rule: The holes H1, H2 and H3 sit on the panel's three M3 inserts.
-      values: {H1: [16.6, 6.7], H2: [16.6, 73.3], H3: [67.1, 73.3], tolerance_mm: 0.1, hole_mm: 3.2}
+      rule: The holes H1, H2, H3 and H4 sit on four of the panel's M3 inserts.
+      values: {H1: [16.6, 6.7], H2: [16.6, 73.3], H3: [67.1, 73.3], H4: [92.4, 6.7], tolerance_mm: 0.1, hole_mm: 3.2}
       level: hard
       basis: photo
-      source: panel-verification.md, "Panel fit"
+      source: panel-verification.md, "Panel fit"; owner, Dec 27, 2026 (H4)
       why: The screws hold the board on the panel. With J4 they fix most of the board's size.
       check: panel_check.py (positions), constraints.py (hole size)
-      measure: Three screw insert centres
+      measure: Four screw insert centres
+      changed:
+        - date: Dec 27, 2026
+          old: H1, H2 and H3 only
+          reason: The wider board reaches a fourth insert. The owner wants a screw there.
+
+    - id: stud-hole
+      rule: The hole H5 goes around the plastic stud of the panel frame. It is not plated, no copper is within copper_gap_mm
+        of the hole and no part body within body_gap_mm.
+      values: {H5: [6.7, 55.5], tolerance_mm: 0.1, hole_mm: 5.0, plated: false, copper_gap_mm: 0.5, body_gap_mm: 0.5}
+      level: hard
+      basis: photo
+      source: owner, Dec 27, 2026; position from three photos
+      why: The stud is about 3 mm high and 2.5 to 3.4 thick, and the board lies about 0.5 above the frame. The hole leaves
+        0.8 around the thickest stud. The position is only known to +/-1 mm, so the hole can still miss. Measure it before the order.
+      check: panel_check.py (position, bodies), constraints.py (hole, copper)
+      measure: Studs or pins that stand above the frame
       changed: []
 
     - id: tails-in-opening
@@ -78,8 +94,8 @@ constraints:
       level: hard
       basis: photo
       source: owner, Dec 25, 2026 (the 1.4); panel-verification.md, "Panel fit" (the opening)
-      why: Pin tails must not touch the frame, whose position is only known to +/-1 mm. J2's pads end at y 61.45 today,
-        so the opening must end at y 62.85 or lower.
+      why: Pin tails must not touch the frame, whose position is only known to +/-1 mm. J2's pads end at y 61.65 today,
+        so the opening must end at y 63.05 or lower.
       check: panel_check.py
       measure: Frame opening
       changed: []
@@ -102,7 +118,7 @@ constraints:
       level: hard
       basis: photo
       source: scripts/panel_check.py; panel-verification.md, "Panel fit"
-      why: The connector stands in the plane of the board. This is why the outline has a notch.
+      why: The connector stands in the plane of the board. This is why the board has a window.
       check: panel_check.py
       measure: Panel 5 V connector outline
       changed: []
@@ -198,7 +214,7 @@ constraints:
       changed: []
 
     - id: board-corner
-      rule: The left edge and the top edge stay where they are. The board grows to the right and down.
+      rule: The left edge and the top edge stay where they are. `board-far-corner` has the other two.
       values: {left_x: -4, top_y: 2.5, tolerance_mm: 0.01}
       level: hard
       basis: decision
@@ -206,7 +222,39 @@ constraints:
       why: The left edge puts J1 and SW1 at the assumed case wall (x -5). The top edge puts U3's antenna 3.5 mm above
         the panel and 1.5 mm below the assumed case wall (y -5).
       check: constraints.py
-      changed: []
+      changed:
+        - date: Dec 27, 2026
+          old: the rule also said that the board grows to the right and down
+          reason: The owner fixed the right and the bottom edge. The values here are the same.
+
+    - id: board-far-corner
+      rule: The right edge and the bottom edge are here, which makes the board 100 x 75.5.
+      values: {right_x: 96, bottom_y: 78, tolerance_mm: 0.01}
+      level: hard
+      basis: decision
+      source: owner, Dec 27, 2026
+      why: Room for a fourth screw and for parts. The board stays behind the panel, whose bottom edge is y 80.
+      check: constraints.py
+      changed:
+        - date: Dec 27, 2026
+          old: not fixed; 71.5 and 78 on v0.1.0-alpha.9
+          reason: The owner chose the size.
+
+    - id: connector-window
+      rule: The panel's own 5 V connector stands in a closed window of the board. It is the only window.
+        `edge-off-5v-connector` and `edge-off-5v-margin` have the gaps.
+      values: {window_box: [65.9, 28.5, 90.5, 53.5], tolerance_mm: 0.01}
+      level: hard
+      basis: decision
+      source: owner, Dec 27, 2026
+      why: The board now goes around the connector. The box is 1.5 bigger on each side than the connector box, whose
+        position is a photo value.
+      check: constraints.py
+      measure: Panel 5 V connector outline
+      changed:
+        - date: Dec 27, 2026
+          old: a notch in the right edge, x 65.9 to 71.5 and the same y
+          reason: The board became wider.
 
   edge parts:
     - id: j1-left-edge
@@ -292,7 +340,7 @@ constraints:
       level: hard
       basis: datasheet
       source: panel-verification.md, "Panel fit" and "Case fit" (drawing estimate); owner, Dec 25, 2026 (the case depth)
-      why: No source gives a number for the room. Today the plug ends 4.4 mm above the assumed case bottom, 2.6 mm past the board edge.
+      why: No source gives a number for the room. Today the plug ends 4.2 mm above the assumed case bottom, 2.8 mm past the board edge.
         The owner decided on Dec 25, 2026 to keep J2 there and to make the case about 5 mm deeper at the bottom.
       check: by eye
       measure: J2 plug outline when mated
@@ -337,10 +385,8 @@ constraints:
         jlc_gap_mm: 2.5
         near:
           SW1: "USER button at the corner, pressed from the side"
-          SW2: "BOOT: the notch, R4 and R5 leave no room"
           U6: "light sensor window"
           C7: "at U3's supply pin; C11 is below"
-          R15: "R4 is beside it"
       level: hard
       basis: decision
       source: gap_mm from issue 11 (owner, Dec 23, 2026), which names no source; jlc_gap_mm from JLCPCB's assembly terms, Notes on DFM 3, read Dec 26, 2026
@@ -348,11 +394,14 @@ constraints:
       check: panel_check.py
       changed:
         - date: Dec 27, 2026
+          old: SW2 and R15 were also listed under near
+          reason: The owner removed them. On the board of v0.1.0-alpha.10 they are 2.85 and 4.08 from the edge.
+        - date: Dec 27, 2026
           old: SW3, C8 and R3 were also listed under near
           reason: The owner removed them. In the layout of v0.1.0-alpha.9 they are at least 2.5 from the edge.
 
     - id: screw-keepout
-      rule: No copper except GND within this radius of the centre of H1, H2 and H3, on any layer. The router keeps its own margin.
+      rule: No copper except GND within this radius of the centre of H1, H2, H3 and H4, on any layer. The router keeps its own margin.
       values: {radius_mm: 3.3, router_radius_mm: 3.3}
       level: hard
       basis: decision
@@ -360,7 +409,10 @@ constraints:
         rule "screw head" in calclock.kicad_dru
       why: The screw head lies on the board there. An M3 head without a washer reaches 3.15 in the worst case.
       check: constraints.py, and the DRC rule "screw head"
-      changed: []
+      changed:
+        - date: Dec 27, 2026
+          old: H1, H2 and H3
+          reason: H4 is a screw too.
 
   reserved areas:
     - id: logo-size
@@ -426,6 +478,20 @@ constraints:
       check: constraints.py (copper); DRC, keepout SERIAL_RESERVE
       changed: []
 
+    - id: serial-corner
+      rule: SERIAL_RESERVE is in the bottom right corner of the board, and no printed part name is in it.
+      values: {box: [82.6, 63.6, 94.6, 76.6], tolerance_mm: 0.05}
+      level: hard
+      basis: decision
+      source: owner, Dec 27, 2026
+      why: The code is easy to find and to scan there. The box is as far right and down as it can be with the ground vias
+        along the edge (x 95 and y 77, 0.6 mm wide) outside of it.
+      check: constraints.py; other printed text by eye
+      changed:
+        - date: Dec 27, 2026
+          old: not fixed; between D3 and U7 on v0.1.0-alpha.9, x 24.2 to 36.2, y 64.8 to 77.8
+          reason: The owner chose the corner.
+
   labels and probe access:
     - id: test-pads
       rule: There is at least this number of test pads (TP...) on each of these nets.
@@ -436,7 +502,7 @@ constraints:
       source: docs/design-decisions.md, "Module and pins"; less the pads that the owner removed on Dec 24, 2026; the last four nets
         are from the owner, Dec 25, 2026
       why: Bench power, programming and measuring. One GND pad belongs to +5V, one to the UART pads. EN and BOOT_IO0 let a fixture
-        reset the module and start its loader. PANEL_I is the ADC1 pin GPIO2.
+        reset the module and start its loader. PANEL_I is on GPIO9, a pin of ADC1.
       check: constraints.py
       changed:
         - date: Dec 25, 2026
@@ -572,7 +638,7 @@ constraints:
       level: wish
       basis: decision
       source: owner, Dec 25, 2026; docs/design-decisions.md, "Circuit" (owner, Dec 22, 2026)
-      why: Not written down. Today's layout breaks it. RESET is between them, but BOOT is in the corner right of J2.
+      why: Not written down. Today's layout breaks it. RESET is between them, but BOOT is above the window, between U3 and J5.
       check: by eye
       changed:
         - date: Dec 25, 2026
@@ -635,8 +701,8 @@ constraints:
 
 # What an explorer may change. Everything here must still keep the constraints above.
 free:
-  - what: The board's size and shape, and the position of every part that no constraint above fixes.
-    source: owner, Dec 25, 2026
+  - what: The position of every part that no constraint above fixes. The board's size and shape are fixed since Dec 27, 2026.
+    source: owner, Dec 25 and 27, 2026
   - what: The position of the logo box.
     source: owner, Dec 25, 2026
   - what: The position of every test pad. Put it where it routes shortest. A row above the logo is not required.
@@ -646,8 +712,6 @@ free:
   - what: J1 and SW1 may slide along the whole left edge, and U3 along the top edge.
     source: owner, Dec 25, 2026
   - what: J2 may move to any place that `tails-in-opening` and `tails-off-shroud` allow.
-    source: owner, Dec 25, 2026
-  - what: The position of the serial number area.
     source: owner, Dec 25, 2026
   - what: The GPIO of every signal that `gpio-map` does not fix.
     source: owner, Dec 25, 2026
